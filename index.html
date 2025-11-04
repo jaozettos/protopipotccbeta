@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Avaliação - Feira de Ciências EEPJA</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Reset e estilos gerais */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --accent: #e74c3c;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+            --success: #2ecc71;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+            --purple: #9b59b6;
+            --teal: #1abc9c;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8ed 100%);
+            color: #333;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        /* Acessibilidade */
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        /* Banner */
+        .banner {
+            background: linear-gradient(135deg, var(--secondary) 0%, var(--purple) 100%);
+            color: white;
+            text-align: center;
+            padding: 1.5rem 0;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .banner::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320"><path fill="%23ffffff" fill-opacity="0.1" d="M0,96L48,112C96,128,192,160,288,186.7C384,213,480,235,576,213.3C672,192,768,128,864,122.7C960,117,1056,171,1152,197.3C1248,224,1344,224,1392,224L1440,224L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path></svg>');
+            background-size: cover;
+            background-position: center;
+        }
+
+        .banner-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .banner h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .banner p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .year-badge {
+            display: inline-block;
+            background-color: var(--accent);
+            color: white;
+            padding: 0.3rem 1rem;
+            border-radius: 20px;
+            font-weight: bold;
+            margin-top: 0.5rem;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Header e Navegação */
+        header {
+            background-color: white;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .logo i {
+            margin-right: 0.5rem;
+            color: var(--secondary);
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+        }
+
+        nav li {
+            margin-left: 1.5rem;
+        }
+
+        nav a {
+            color: var(--dark);
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            transition: all 0.3s;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+        }
+
+        nav a i {
+            margin-right: 0.5rem;
+        }
+
+        nav a:hover,
+        nav a.active {
+            background-color: var(--secondary);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(52, 152, 219, 0.3);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+        }
+
+        .user-info span {
+            margin-right: 1rem;
+            font-weight: 500;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background-color: var(--secondary);
+            color: white;
+            padding: 0.7rem 1.5rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.3s;
+            font-weight: 500;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn i {
+            margin-right: 0.5rem;
+        }
+
+        .btn:hover {
+            background-color: #2980b9;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn-danger {
+            background-color: var(--danger);
+        }
+
+        .btn-danger:hover {
+            background-color: #c0392b;
+        }
+
+        .btn-success {
+            background-color: var(--success);
+        }
+
+        .btn-success:hover {
+            background-color: #27ae60;
+        }
+
+        /* Conteúdo principal */
+        main {
+            padding: 2rem 0;
+            min-height: calc(100vh - 200px);
+        }
+
+        .page {
+            display: none;
+            background-color: white;
+            border-radius: 10px;
+            padding: 2rem;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        h1,
+        h2,
+        h3 {
+            margin-bottom: 1rem;
+            color: var(--primary);
+        }
+
+        h1 {
+            border-bottom: 2px solid var(--light);
+            padding-bottom: 0.5rem;
+        }
+
+        /* Formulários */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--dark);
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--secondary);
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+        }
+
+        /* Tabelas */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 1rem;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        th,
+        td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            background-color: var(--primary);
+            color: white;
+            font-weight: 600;
+        }
+
+        tr:hover {
+            background-color: #f8f9fa;
+        }
+
+        /* Cards */
+        .card {
+            background-color: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+            border-left: 4px solid var(--secondary);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .card h3 {
+            margin-top: 0;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+        }
+
+        .card h3 i {
+            margin-right: 0.5rem;
+            color: var(--secondary);
+        }
+
+        /* Login */
+        .login-container {
+            max-width: 400px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 2.5rem;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        .login-icon {
+            font-size: 3rem;
+            color: var(--secondary);
+            margin-bottom: 1rem;
+        }
+
+        /* Avaliação */
+        .criteria-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .criterion-card {
+            background: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+            border-top: 4px solid var(--teal);
+        }
+
+        .score-input {
+            display: flex;
+            align-items: center;
+            margin-top: 1rem;
+        }
+
+        .score-input input {
+            flex: 1;
+            margin-right: 1rem;
+        }
+
+        .score-value {
+            font-weight: bold;
+            font-size: 1.2rem;
+            color: var(--primary);
+            min-width: 30px;
+            text-align: center;
+        }
+
+        .total-score {
+            background: var(--primary);
+            color: white;
+            padding: 1rem;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin: 1.5rem 0;
+        }
+
+        /* Footer */
+        footer {
+            background-color: var(--primary);
+            color: white;
+            text-align: center;
+            padding: 1.5rem 0;
+            margin-top: 2rem;
+        }
+
+        /* Responsividade */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            nav ul {
+                margin-top: 1rem;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            nav li {
+                margin: 0.25rem;
+            }
+
+            .user-info {
+                margin-top: 1rem;
+            }
+
+            .criteria-group {
+                grid-template-columns: 1fr;
+            }
+
+            .banner h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Banner -->
+    <div class="banner">
+        <div class="banner-content">
+            <h1>Feira de Ciências EEPJA</h1>
+            <p>Inovação, Criatividade e Conhecimento Científico</p>
+            <div class="year-badge">EEPJA</div>
+        </div>
+    </div>
+
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-flask"></i>
+                    <span>Cientix</span>
+                </div>
+                <nav>
+                    <ul>
+                        <li><a href="#" class="nav-link active" data-page="home"><i class="fas fa-home"></i> Início</a>
+                        </li>
+                        <li><a href="#" class="nav-link" data-page="add-work"><i class="fas fa-plus-circle"></i>
+                                Adicionar Trabalho</a></li>
+                        <li><a href="#" class="nav-link" data-page="evaluation"><i class="fas fa-clipboard-check"></i>
+                                Avaliação</a></li>
+                        <li><a href="#" class="nav-link" data-page="ranking"><i class="fas fa-trophy"></i> Ranking</a>
+                        </li>
+                    </ul>
+                </nav>
+                <div class="user-info">
+                    <span id="user-name">Avaliador</span>
+                    <button id="logout-btn" class="btn btn-danger"><i class="fas fa-sign-out-alt"></i> Sair</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Página Inicial -->
+        <section id="home" class="page active">
+            <h1><i class="fas fa-home"></i> Bem-vindo ao Sistema de Avaliação</h1>
+            <p>Este sistema permite o gerenciamento completo da Feira de Ciências EEPJA, desde o cadastro de trabalhos
+                até a avaliação e geração de rankings.</p>
+
+            <div class="card">
+                <h3><i class="fas fa-star"></i> Funcionalidades</h3>
+                <ul>
+                    <li>Cadastro de trabalhos científicos</li>
+                    <li>Sistema de avaliação por critérios específicos</li>
+                    <li>Ranking em tempo real</li>
+                    <li>Exportação de dados para Excel</li>
+                    <li>Interface acessível e responsiva</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <h3><i class="fas fa-chart-bar"></i> Estatísticas</h3>
+                <p>Trabalhos cadastrados: <span id="total-works">0</span></p>
+                <p>Avaliações realizadas: <span id="total-evaluations">0</span></p>
+                <p>Avaliadores ativos: <span id="active-evaluators">0</span></p>
+            </div>
+        </section>
+
+        <!-- Adicionar Trabalho -->
+        <section id="add-work" class="page">
+            <h1><i class="fas fa-plus-circle"></i> Adicionar Trabalho</h1>
+            <form id="work-form">
+                <div class="form-group">
+                    <label for="work-title">Título do Trabalho</label>
+                    <input type="text" id="work-title" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="work-category">Categoria</label>
+                    <select id="work-category" required>
+                        <option value="">Selecione uma categoria</option>
+                        <option value="ciencias-exatas">Ciências Exatas</option>
+                        <option value="ciencias-biologicas">Ciências Biológicas</option>
+                        <option value="ciencias-humanas">Ciências Humanas</option>
+                        <option value="tecnologia">Tecnologia</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="work-students">Alunos Participantes</label>
+                    <input type="text" id="work-students" placeholder="Separe os nomes por vírgula" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="work-teacher">Professor Orientador</label>
+                    <input type="text" id="work-teacher" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="work-description">Descrição do Trabalho</label>
+                    <textarea id="work-description" rows="4" required></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-success"><i class="fas fa-save"></i> Cadastrar Trabalho</button>
+            </form>
+        </section>
+
+        <!-- Avaliação -->
+        <section id="evaluation" class="page">
+            <h1><i class="fas fa-clipboard-check"></i> Avaliação de Trabalhos</h1>
+
+            <div class="form-group">
+                <label for="select-work">Selecionar Trabalho para Avaliar</label>
+                <select id="select-work">
+                    <option value="">Selecione um trabalho</option>
+                </select>
+            </div>
+
+            <div id="evaluation-form" style="display: none;">
+                <h2 id="evaluation-title"></h2>
+                <p id="evaluation-description"></p>
+                <p><strong>Alunos:</strong> <span id="evaluation-students"></span></p>
+                <p><strong>Professor:</strong> <span id="evaluation-teacher"></span></p>
+
+                <h3>Critérios de Avaliação</h3>
+
+                <div class="criteria-group">
+                    <div class="criterion-card">
+                        <h4>Originalidade e Criatividade</h4>
+                        <p>Avalie a originalidade da proposta e a criatividade na abordagem do tema.</p>
+                        <div class="score-input">
+                            <input type="range" id="originality" name="originality" min="0" max="10" step="0.5"
+                                value="0">
+                            <div class="score-value" id="originality-value">0</div>
+                        </div>
+                    </div>
+
+                    <div class="criterion-card">
+                        <h4>Metodologia Científica</h4>
+                        <p>Avalie a adequação e rigor da metodologia utilizada no trabalho.</p>
+                        <div class="score-input">
+                            <input type="range" id="methodology" name="methodology" min="0" max="10" step="0.5"
+                                value="0">
+                            <div class="score-value" id="methodology-value">0</div>
+                        </div>
+                    </div>
+
+                    <div class="criterion-card">
+                        <h4>Apresentação e Comunicabilidade</h4>
+                        <p>Avalie a clareza na apresentação e a capacidade de comunicação dos resultados.</p>
+                        <div class="score-input">
+                            <input type="range" id="presentation" name="presentation" min="0" max="10" step="0.5"
+                                value="0">
+                            <div class="score-value" id="presentation-value">0</div>
+                        </div>
+                    </div>
+
+                    <div class="criterion-card">
+                        <h4>Relevância Científica</h4>
+                        <p>Avalie a importância do tema e a contribuição para o conhecimento científico.</p>
+                        <div class="score-input">
+                            <input type="range" id="relevance" name="relevance" min="0" max="10" step="0.5" value="0">
+                            <div class="score-value" id="relevance-value">0</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="total-score">
+                    Pontuação Total: <span id="total-score">0</span>/40
+                </div>
+
+                <div class="form-group">
+                    <label for="evaluation-comments">Comentários Adicionais</label>
+                    <textarea id="evaluation-comments" rows="4"
+                        placeholder="Forneça feedback construtivo sobre o trabalho..."></textarea>
+                </div>
+
+                <button id="submit-evaluation" class="btn btn-success"><i class="fas fa-paper-plane"></i> Enviar
+                    Avaliação</button>
+            </div>
+        </section>
+
+        <!-- Ranking -->
+        <section id="ranking" class="page">
+            <h1><i class="fas fa-trophy"></i> Ranking de Trabalhos</h1>
+
+            <div class="card">
+                <h3><i class="fas fa-chart-line"></i> Classificação Geral</h3>
+                <table id="ranking-table">
+                    <thead>
+                        <tr>
+                            <th>Posição</th>
+                            <th>Título</th>
+                            <th>Categoria</th>
+                            <th>Alunos</th>
+                            <th>Nota Média</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Dados serão preenchidos via JavaScript -->
+                    </tbody>
+                </table>
+
+                <button id="export-excel" class="btn"><i class="fas fa-file-excel"></i> Exportar para Excel</button>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modal de Login -->
+    <div id="login-modal"
+        style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: center;">
+        <div class="login-container">
+            <div class="login-icon">
+                <i class="fas fa-user-lock"></i>
+            </div>
+            <h2>Login do Avaliador</h2>
+            <form id="login-form">
+                <div class="form-group">
+                    <label for="login-email">E-mail</label>
+                    <input type="email" id="login-email" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="login-password">Senha</label>
+                    <input type="password" id="login-password" required>
+                </div>
+
+                <button type="submit" class="btn"><i class="fas fa-sign-in-alt"></i> Entrar</button>
+            </form>
+        </div>
+    </div>
+
+    <footer>
+        <div class="container">
+            <p>Sistema de Avaliação para Feira de Ciências EEPJA - Trabalho de Conclusão de Curso</p>
+        </div>
+    </footer>
+
+    <script>
+        // Dados de exemplo
+        let works = [];
+        let evaluations = [];
+        let currentUser = null;
+
+        // Elementos DOM
+        const pages = document.querySelectorAll('.page');
+        const navLinks = document.querySelectorAll('.nav-link');
+        const loginModal = document.getElementById('login-modal');
+        const loginForm = document.getElementById('login-form');
+        const logoutBtn = document.getElementById('logout-btn');
+        const workForm = document.getElementById('work-form');
+        const selectWork = document.getElementById('select-work');
+        const evaluationForm = document.getElementById('evaluation-form');
+        const submitEvaluationBtn = document.getElementById('submit-evaluation');
+        const exportExcelBtn = document.getElementById('export-excel');
+        const rankingTable = document.getElementById('ranking-table').querySelector('tbody');
+
+        // Navegação entre páginas
+        navLinks.forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const targetPage = link.getAttribute('data-page');
+
+                // Atualiza navegação ativa
+                navLinks.forEach(nav => nav.classList.remove('active'));
+                link.classList.add('active');
+
+                // Mostra página correspondente
+                pages.forEach(page => {
+                    page.classList.remove('active');
+                    if (page.id === targetPage) {
+                        page.classList.add('active');
+                    }
+                });
+
+                // Atualiza dados específicos da página
+                if (targetPage === 'ranking') {
+                    updateRanking();
+                } else if (targetPage === 'evaluation') {
+                    updateWorkSelection();
+                }
+            });
+        });
+
+        // Sistema de Login
+        function showLoginModal() {
+            loginModal.style.display = 'flex';
+        }
+
+        function hideLoginModal() {
+            loginModal.style.display = 'none';
+        }
+
+        function login(email, password) {
+            // Simulação de autenticação
+            if (email && password) {
+                currentUser = {
+                    id: 1,
+                    name: 'Avaliador',
+                    email: email
+                };
+
+                document.getElementById('user-name').textContent = currentUser.name;
+                hideLoginModal();
+                return true;
+            }
+            return false;
+        }
+
+        function logout() {
+            currentUser = null;
+            document.getElementById('user-name').textContent = 'Avaliador';
+            showLoginModal();
+        }
+
+        // Event Listeners
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+
+            if (login(email, password)) {
+                alert('Login realizado com sucesso!');
+            } else {
+                alert('E-mail ou senha inválidos!');
+            }
+        });
+
+        logoutBtn.addEventListener('click', logout);
+
+        // Adicionar trabalho
+        workForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const title = document.getElementById('work-title').value;
+            const category = document.getElementById('work-category').value;
+            const students = document.getElementById('work-students').value;
+            const teacher = document.getElementById('work-teacher').value;
+            const description = document.getElementById('work-description').value;
+
+            const newWork = {
+                id: works.length + 1,
+                title,
+                category,
+                students: students.split(',').map(s => s.trim()),
+                teacher,
+                description,
+                createdAt: new Date()
+            };
+
+            works.push(newWork);
+            workForm.reset();
+            alert('Trabalho cadastrado com sucesso!');
+
+            // Atualiza estatísticas
+            updateStatistics();
+        });
+
+        // Atualizar seleção de trabalhos para avaliação
+        function updateWorkSelection() {
+            selectWork.innerHTML = '<option value="">Selecione um trabalho</option>';
+
+            works.forEach(work => {
+                const option = document.createElement('option');
+                option.value = work.id;
+                option.textContent = work.title;
+                selectWork.appendChild(option);
+            });
+
+            selectWork.addEventListener('change', (e) => {
+                const workId = parseInt(e.target.value);
+                if (workId) {
+                    const work = works.find(w => w.id === workId);
+                    if (work) {
+                        document.getElementById('evaluation-title').textContent = work.title;
+                        document.getElementById('evaluation-description').textContent = work.description;
+                        document.getElementById('evaluation-students').textContent = work.students.join(', ');
+                        document.getElementById('evaluation-teacher').textContent = work.teacher;
+                        evaluationForm.style.display = 'block';
+                    }
+                } else {
+                    evaluationForm.style.display = 'none';
+                }
+            });
+        }
+
+        // Configurar controles de pontuação
+        function setupScoreControls() {
+            const scoreInputs = document.querySelectorAll('input[type="range"]');
+
+            scoreInputs.forEach(input => {
+                const valueDisplay = document.getElementById(`${input.id}-value`);
+
+                // Atualizar display quando o valor mudar
+                input.addEventListener('input', () => {
+                    valueDisplay.textContent = input.value;
+                    updateTotalScore();
+                });
+            });
+        }
+
+        // Atualizar pontuação total
+        function updateTotalScore() {
+            const originality = parseFloat(document.getElementById('originality').value) || 0;
+            const methodology = parseFloat(document.getElementById('methodology').value) || 0;
+            const presentation = parseFloat(document.getElementById('presentation').value) || 0;
+            const relevance = parseFloat(document.getElementById('relevance').value) || 0;
+
+            const total = originality + methodology + presentation + relevance;
+            document.getElementById('total-score').textContent = total.toFixed(1);
+        }
+
+        // Enviar avaliação
+        submitEvaluationBtn.addEventListener('click', () => {
+            if (!currentUser) {
+                alert('Você precisa estar logado para avaliar trabalhos!');
+                showLoginModal();
+                return;
+            }
+
+            const workId = parseInt(selectWork.value);
+            if (!workId) {
+                alert('Selecione um trabalho para avaliar!');
+                return;
+            }
+
+            const originality = parseFloat(document.getElementById('originality').value);
+            const methodology = parseFloat(document.getElementById('methodology').value);
+            const presentation = parseFloat(document.getElementById('presentation').value);
+            const relevance = parseFloat(document.getElementById('relevance').value);
+            const comments = document.getElementById('evaluation-comments').value;
+
+            if (isNaN(originality) || isNaN(methodology) || isNaN(presentation) || isNaN(relevance)) {
+                alert('Preencha todos os critérios de avaliação!');
+                return;
+            }
+
+            const newEvaluation = {
+                id: evaluations.length + 1,
+                workId,
+                evaluatorId: currentUser.id,
+                originality,
+                methodology,
+                presentation,
+                relevance,
+                comments,
+                evaluatedAt: new Date()
+            };
+
+            evaluations.push(newEvaluation);
+            alert('Avaliação enviada com sucesso!');
+
+            // Limpa formulário
+            document.querySelectorAll('input[type="range"]').forEach(input => {
+                input.value = 0;
+                document.getElementById(`${input.id}-value`).textContent = '0';
+            });
+            document.getElementById('evaluation-comments').value = '';
+            updateTotalScore();
+
+            // Atualiza estatísticas
+            updateStatistics();
+        });
+
+        // Atualizar ranking
+        function updateRanking() {
+            rankingTable.innerHTML = '';
+
+            // Calcula média para cada trabalho
+            const workScores = works.map(work => {
+                const workEvaluations = evaluations.filter(e => e.workId === work.id);
+                const totalScore = workEvaluations.reduce((sum, eval) => {
+                    return sum + (eval.originality + eval.methodology + eval.presentation + eval.relevance);
+                }, 0);
+
+                const average = workEvaluations.length > 0 ? totalScore / workEvaluations.length : 0;
+
+                return {
+                    ...work,
+                    average: average.toFixed(1),
+                    evaluationCount: workEvaluations.length
+                };
+            });
+
+            // Ordena por média
+            workScores.sort((a, b) => b.average - a.average);
+
+            // Preenche tabela
+            workScores.forEach((work, index) => {
+                const row = document.createElement('tr');
+
+                // Diferencia as três primeiras posições
+                let positionClass = '';
+                if (index === 0) positionClass = 'style="background-color: #fff9e6;"';
+                else if (index === 1) positionClass = 'style="background-color: #f0f0f0;"';
+                else if (index === 2) positionClass = 'style="background-color: #fff0e6;"';
+
+                row.innerHTML = `
+                    <td ${positionClass}>${index + 1}</td>
+                    <td ${positionClass}>${work.title}</td>
+                    <td ${positionClass}>${getCategoryName(work.category)}</td>
+                    <td ${positionClass}>${work.students.join(', ')}</td>
+                    <td ${positionClass}>${work.average} (${work.evaluationCount} avaliações)</td>
+                `;
+
+                rankingTable.appendChild(row);
+            });
+        }
+
+        // Exportar para Excel
+        exportExcelBtn.addEventListener('click', () => {
+            if (works.length === 0) {
+                alert('Não há dados para exportar!');
+                return;
+            }
+
+            // Simulação de exportação
+            alert('Dados exportados com sucesso! (Simulação)');
+
+            // Em uma implementação real, aqui seria o código para gerar o arquivo Excel
+            // usando uma biblioteca como SheetJS (xlsx)
+        });
+
+        // Funções auxiliares
+        function getCategoryName(category) {
+            const categories = {
+                'ciencias-exatas': 'Ciências Exatas',
+                'ciencias-biologicas': 'Ciências Biológicas',
+                'ciencias-humanas': 'Ciências Humanas',
+                'tecnologia': 'Tecnologia'
+            };
+
+            return categories[category] || category;
+        }
+
+        function updateStatistics() {
+            document.getElementById('total-works').textContent = works.length;
+            document.getElementById('total-evaluations').textContent = evaluations.length;
+            document.getElementById('active-evaluators').textContent = currentUser ? 1 : 0;
+        }
+
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', () => {
+            // Mostra modal de login ao carregar a página
+            showLoginModal();
+
+            // Configura controles de pontuação
+            setupScoreControls();
+
+            // Adiciona alguns trabalhos de exemplo
+            works = [
+                {
+                    id: 1,
+                    title: 'Efeito Estufa e Mudanças Climáticas',
+                    category: 'ciencias-biologicas',
+                    students: ['Ana Silva', 'Carlos Oliveira'],
+                    teacher: 'Prof. Maria Santos',
+                    description: 'Estudo sobre as causas e consequências do efeito estufa no clima global.',
+                    createdAt: new Date()
+                },
+                {
+                    id: 2,
+                    title: 'Robótica Aplicada à Agricultura',
+                    category: 'tecnologia',
+                    students: ['João Pereira', 'Mariana Costa'],
+                    teacher: 'Prof. Roberto Almeida',
+                    description: 'Desenvolvimento de um protótipo de robô para auxiliar em tarefas agrícolas.',
+                    createdAt: new Date()
+                },
+                {
+                    id: 3,
+                    title: 'Matemática dos Fractais na Natureza',
+                    category: 'ciencias-exatas',
+                    students: ['Pedro Alves', 'Luiza Mendes'],
+                    teacher: 'Prof. Fernando Lima',
+                    description: 'Análise de padrões fractais em elementos naturais e sua representação matemática.',
+                    createdAt: new Date()
+                }
+            ];
+
+            // Adiciona algumas avaliações de exemplo
+            evaluations = [
+                {
+                    id: 1,
+                    workId: 1,
+                    evaluatorId: 1,
+                    originality: 8.5,
+                    methodology: 7.0,
+                    presentation: 9.0,
+                    relevance: 8.0,
+                    comments: 'Trabalho muito bem apresentado, com boa fundamentação teórica.',
+                    evaluatedAt: new Date()
+                },
+                {
+                    id: 2,
+                    workId: 2,
+                    evaluatorId: 1,
+                    originality: 9.5,
+                    methodology: 8.0,
+                    presentation: 7.5,
+                    relevance: 8.5,
+                    comments: 'Projeto inovador com grande potencial de aplicação prática.',
+                    evaluatedAt: new Date()
+                }
+            ];
+
+            // Atualiza estatísticas iniciais
+            updateStatistics();
+        });
+    </script>
+</body>
+</
